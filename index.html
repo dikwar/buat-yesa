@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sebuah Bunga Untukmu ✨🌸</title>
+  <style>
+    :root {
+      --bg-sky-top: #050914;
+      --bg-sky-mid: #0e1933;
+      --bg-sky-bot: #172747;
+      --pink-glow: #ff6fa5;
+      --gold-glow: #ffd166;
+      --card-bg: rgba(12, 20, 42, 0.78);
+      --border-glass: rgba(255, 255, 255, 0.16);
+      --text-main: #f8fafc;
+      --text-soft: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, var(--bg-sky-top) 0%, var(--bg-sky-mid) 55%, var(--bg-sky-bot) 100%);
+      color: var(--text-main);
+      min-height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      user-select: none;
+    }
+
+    canvas#garden {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      touch-action: manipulation;
+    }
+
+    /* HUD Atas */
+    .top-hud {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      padding: 18px 18px 8px;
+      max-width: 500px;
+      pointer-events: none;
+    }
+
+    .stage-pill {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--gold-glow);
+      background: rgba(255, 209, 102, 0.12);
+      border: 1px solid rgba(255, 209, 102, 0.32);
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .top-hud h1 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+    }
+
+    .top-hud p {
+      font-size: 0.86rem;
+      color: var(--text-soft);
+      margin-top: 4px;
+    }
+
+    /* HUD Bawah (Ramping agar bunga besar tetap terlihat penuh) */
+    .bottom-hud {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      max-width: 460px;
+      padding: 0 16px 20px;
+      pointer-events: none;
+    }
+
+    .story-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-glass);
+      border-radius: 20px;
+      padding: 16px 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+      pointer-events: auto;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+    }
+
+    .story-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--pink-glow);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 4px;
+    }
+
+    .story-title {
+      font-size: 1.04rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .story-desc {
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--text-soft);
+    }
+
+    .action-row {
+      margin-top: 12px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ff6fa5, #ff477e);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(255, 71, 126, 0.45);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.96);
+    }
+
+    /* Modal Surat Pengakuan */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      background: rgba(4, 8, 20, 0.76);
+      backdrop-filter: blur(9px);
+      -webkit-backdrop-filter: blur(9px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+
+    .modal-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .letter-card {
+      background: linear-gradient(165deg, rgba(22, 33, 68, 0.96), rgba(11, 17, 38, 0.98));
+      border: 1px solid rgba(255, 111, 165, 0.4);
+      box-shadow: 0 0 55px rgba(255, 111, 165, 0.25);
+      border-radius: 24px;
+      padding: 26px 22px;
+      max-width: 430px;
+      width: 100%;
+      text-align: center;
+      transform: translateY(18px) scale(0.95);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+
+    .modal-overlay.show .letter-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .bloom-emblem {
+      font-size: 2.5rem;
+      display: inline-block;
+      margin-bottom: 8px;
+      animation: floatSlow 2.6s ease-in-out infinite;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .letter-card h2 {
+      font-size: 1.32rem;
+      margin-bottom: 12px;
+      color: #fff;
+    }
+
+    .letter-body {
+      font-size: 0.94rem;
+      line-height: 1.65;
+      color: var(--text-soft);
+      min-height: 92px;
+      margin-bottom: 20px;
+    }
+
+    .choice-group {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      min-height: 52px;
+    }
+
+    .btn-yes {
+      background: linear-gradient(135deg, #ff6fa5, #ff3d77);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 28px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(255, 61, 119, 0.5);
+      transition: transform 0.25s ease;
+    }
+
+    .btn-no {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-soft);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 11px 18px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.22s ease;
+    }
+
+    .couple-ticket {
+      margin-top: 15px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px dashed rgba(255, 209, 102, 0.55);
+      text-align: left;
+      font-size: 0.87rem;
+      line-height: 1.65;
+    }
+
+    .couple-ticket strong {
+      color: var(--gold-glow);
+    }
+
+    .btn-wa {
+      display: inline-block;
+      margin-top: 16px;
+      width: 100%;
+      background: #25d366;
+      color: #052210;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 13px 18px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      box-shadow: 0 8px 22px rgba(37, 211, 102, 0.35);
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="garden"></canvas>
+
+  <div class="top-hud">
+    <div class="stage-pill" id="stagePill">Tahap 0 / 3 • Benih Cahaya</div>
+    <h1 id="topTitle">Sentuh Layar atau Tombol di Bawah ✨</h1>
+    <p id="topSub">Bantu benih kecil ini tumbuh dan mekar untukmu.</p>
+  </div>
+
+  <div class="bottom-hud">
+    <div class="story-card">
+      <div class="story-tag" id="storyTag">Awal Cerita</div>
+      <div class="story-title" id="storyTitle">Benih Kecil di Taman Malam</div>
+      <div class="story-desc" id="storyDesc">Setiap sentuhanmu akan menumbuhkan bunga ini—dari batang, kuncup, hingga mekar bercahaya.</div>
+      <div class="action-row">
+        <button class="btn-primary" id="growBtn">Siram Cahaya 🌱</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Pengakuan -->
+  <div class="modal-overlay" id="letterModal">
+    <div class="letter-card" id="letterCard">
+      <div class="bloom-emblem">🌸✨</div>
+      <h2 id="modalTitle">Untuk Kamu</h2>
+      <p class="letter-body" id="typewriterBody"></p>
+      <div class="choice-group" id="choiceGroup">
+        <button class="btn-yes" id="yesBtn">Mau! ❤️</button>
+        <button class="btn-no" id="noBtn">Pikir dulu</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. KUSTOMISASI DATA DI SINI
+    // ==========================================
+    const CONFIG = {
+      targetName: "Yesa",            // Ganti dengan nama gebetanmu
+      senderName: "Tama",           // Ganti dengan namamu
+      whatsappNumber: "628875165722",   // Nomor WhatsApp KAMU (awalan 62)
+      whatsappMessage: "Hai! Aku sudah lihat bunga raksasanya mekar... dan jawabanku: IYA, aku mau! 🌸❤️",
+      stages: [
+        {
+          pill: "Tahap 0 / 3 • Benih Cahaya",
+          topTitle: "Sentuh untuk Menumbuhkan 🌱",
+          topSub: "Dua kelinci kecil ikut menunggu bunganya tumbuh.",
+          tag: "Benih Perasaan",
+          title: "Sesuatu yang Tumbuh Pelan-Pelan",
+          desc: "Seperti benih kecil ini, rasa kagumku ke kamu muncul diam-diam sejak pertama kali kita sering ngobrol.",
+          btnText: "Tumbuhkan Batang 🌿"
+        },
+        {
+          pill: "Tahap 1 / 3 • Tumbuh & Berdaun",
+          topTitle: "Batangnya Mulai Tumbuh! 🌿",
+          topSub: "Sentuh sekali lagi supaya kuncup bunganya muncul.",
+          tag: "Mulai Tumbuh",
+          title: "Semakin Nyaman Setiap Hari",
+          desc: "Makin sering aku kenal kamu, makin aku sadar kalau obrolan sama kamu selalu jadi bagian terbaik di hariku.",
+          btnText: "Munculkan Kuncup 🌷"
+        },
+        {
+          pill: "Tahap 2 / 3 • Kuncup Bercahaya",
+          topTitle: "Kuncup Besar Sudah Muncul! 🌷",
+          topSub: "Satu sentuhan terakhir untuk membuatnya mekar bercahaya...",
+          tag: "Kuncup Harapan",
+          title: "Hampir Mekar Sempurna",
+          desc: "Kuncup ini menyimpan satu perasaan yang selama ini ingin kusampaikan langsung ke kamu.",
+          btnText: "Mekarkan Bunga ✨🌸"
+        },
+        {
+          pill: "Tahap 3 / 3 • Mekar Bercahaya 💖",
+          topTitle: "Bunganya Mekar Untukmu! 🌸✨",
+          topSub: "Lihat kupu-kupu, burung cahaya, dan dua kelinci di bawahnya.",
+          tag: "Mekar Sepenuhnya",
+          title: "Indah Seperti Hadirmu",
+          desc: "Bunga besar ini akhirnya mekar bercahaya penuh. Sekarang, ada satu pesan terakhir yang ingin kusampaikan.",
+          btnText: "Baca Pesan Terakhir 💌"
+        }
+      ],
+      confessionHeading: "Maukah Kamu Jadi Pasanganku?",
+      confessionText: "Aku nggak butuh alasan yang rumit. Sejak ada kamu, hari-hariku terasa jauh lebih hangat dan berwarna. Jadi, maukah kamu mulai cerita baru ini bareng aku?",
+      noTexts: [
+        "Pikir dulu",
+        "Yakin nih? 🥺",
+        "Kelincinya ikut sedih lho 🐰",
+        "Coba klik yang pink ❤️",
+        "Tombol ini lagi malu 🙈",
+        "Udah klik Mau aja! ✨"
+      ]
+    };
+
+    // ==========================================
+    // 2. AUDIO SYNTHESIZER (TANPA FILE EKSTERNAL)
+    // ==========================================
+    let audioCtx = null;
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playTone(freq, duration = 0.5, volume = 0.12, type = 'sine') {
+      try {
+        initAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(volume, audioCtx.currentTime + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playBloomFanfare() {
+      const notes = [523.25, 659.25, 783.99, 987.77, 1046.5];
+      notes.forEach((f, i) => setTimeout(() => playTone(f, 0.95, 0.13), i * 110));
+    }
+
+    // ==========================================
+    // 3. SETUP CANVAS & ENTITAS TAMAN
+    // ==========================================
+    const canvas = document.getElementById('garden');
+    const ctx = canvas.getContext('2d');
+    let W = 0, H = 0;
+
+    function resize() {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Bintang latar belakang
+    const stars = Array.from({ length: 85 }, () => ({
+      x: Math.random(),
+      y: Math.random() * 0.72,
+      r: Math.random() * 1.5 + 0.4,
+      phase: Math.random() * Math.PI * 2,
+      speed: Math.random() * 0.025 + 0.01
+    }));
+
+    // Kunang-kunang (Fireflies)
+    const fireflies = Array.from({ length: 24 }, () => ({
+      x: Math.random(),
+      y: 0.25 + Math.random() * 0.58,
+      vx: (Math.random() - 0.5) * 0.0008,
+      vy: (Math.random() - 0.5) * 0.0006,
+      phase: Math.random() * Math.PI * 2,
+      size: Math.random() * 2.5 + 1.5
+    }));
+
+    // Kupu-kupu bercahaya (muncul saat tahap >= 2)
+    const butterflies = [
+      { angle: 0, radiusX: 115, radiusY: 55, speed: 0.018, color: '#ff9ebb', offsetY: -35 },
+      { angle: 2.2, radiusX: 135, radiusY: 65, speed: -0.015, color: '#ffd166', offsetY: 15 },
+      { angle: 4.1, radiusX: 95, radiusY: 48, speed: 0.022, color: '#80ffdb', offsetY: -65 }
+    ];
+
+    // Partikel serbuk sari / kembang api / kelopak jatuh
+    let particles = [];
+    let shootingStars = [];
+
+    function spawnBurst(x, y, colors, count = 26) {
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+        const spd = Math.random() * 3.2 + 1.1;
+        particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 0.6,
+          alpha: 1,
+          size: Math.random() * 3.5 + 1.5,
+          color: colors[i % colors.length],
+          gravity: 0.035
+        });
+      }
+    }
+
+    // Status pertumbuhan bunga (0 -> 1 -> 2 -> 3)
+    let targetStage = 0;
+    let smoothProgress = 0; // Animasi halus 0.0 s/d 3.0
+
+    function updateHUD() {
+      const data = CONFIG.stages[targetStage];
+      document.getElementById('stagePill').textContent = data.pill;
+      document.getElementById('topTitle').textContent = data.topTitle;
+      document.getElementById('topSub').textContent = data.topSub;
+      document.getElementById('storyTag').textContent = data.tag;
+      document.getElementById('storyTitle').textContent = data.title;
+      document.getElementById('storyDesc').textContent = data.desc;
+      document.getElementById('growBtn').textContent = data.btnText;
+    }
+
+    function advanceGrowth() {
+      initAudio();
+      if (targetStage < 3) {
+        targetStage++;
+        updateHUD();
+
+        const cx = W * 0.5;
+        const flowerY = H * 0.42;
+        if (targetStage === 1) {
+          playTone(440, 0.55);
+          spawnBurst(cx, H * 0.68, ['#80ed99', '#ffd166'], 20);
+        } else if (targetStage === 2) {
+          playTone(554.37, 0.65);
+          spawnBurst(cx, flowerY + 20, ['#ff8fab', '#ffd166'], 26);
+        } else if (targetStage === 3) {
+          playBloomFanfare();
+          spawnBurst(cx, flowerY, ['#ff6fa5', '#ffd166', '#ffffff', '#ff9ebb'], 55);
+        }
+      } else {
+        openLetterModal();
+      }
+    }
+
+    document.getElementById('growBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      advanceGrowth();
+    });
+
+    canvas.addEventListener('pointerdown', () => {
+      if (targetStage < 3) {
+        advanceGrowth();
+      }
+    });
+
+    // ==========================================
+    // 4. GAMBAR LANGIT, BULAN & RUMPUT
+    // ==========================================
+    function drawSkyAndMoon(tick) {
+      // Bintang berkelip
+      stars.forEach(s => {
+        s.phase += s.speed;
+        const alpha = 0.25 + Math.sin(s.phase) * 0.35;
+        ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(0.08, alpha)})`;
+        ctx.beginPath();
+        ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Bintang jatuh sesekali
+      if (Math.random() < 0.008 && shootingStars.length < 2) {
+        shootingStars.push({
+          x: Math.random() * W * 0.8,
+          y: Math.random() * H * 0.25,
+          vx: 5 + Math.random() * 3,
+          vy: 2.2 + Math.random() * 1.5,
+          life: 1
+        });
+      }
+      shootingStars = shootingStars.filter(st => st.life > 0);
+      shootingStars.forEach(st => {
+        st.x += st.vx;
+        st.y += st.vy;
+        st.life -= 0.025;
+        ctx.strokeStyle = `rgba(255, 240, 180, ${st.life})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(st.x, st.y);
+        ctx.lineTo(st.x - st.vx * 6, st.y - st.vy * 6);
+        ctx.stroke();
+      });
+
+      // Bulan sabit & aura lembut di kanan atas
+      const moonX = W * 0.82;
+      const moonY = H * 0.16;
+      const moonR = Math.min(W, H) * 0.055;
+
+      const moonGlow = ctx.createRadialGradient(moonX, moonY, moonR * 0.3, moonX, moonY, moonR * 3.5);
+      moonGlow.addColorStop(0, 'rgba(255, 243, 196, 0.28)');
+      moonGlow.addColorStop(1, 'rgba(255, 243, 196, 0)');
+      ctx.fillStyle = moonGlow;
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, moonR * 3.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.fillStyle = '#fff3c4';
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath();
+      ctx.arc(moonX - moonR * 0.38, moonY - moonR * 0.18, moonR * 0.88, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawMeadow(groundY, tick) {
+      // Bukit rumput lembut
+      const grassGrad = ctx.createLinearGradient(0, groundY - 25, 0, H);
+      grassGrad.addColorStop(0, '#0d2622');
+      grassGrad.addColorStop(1, '#061214');
+      ctx.fillStyle = grassGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+      ctx.lineTo(0, groundY);
+      ctx.quadraticCurveTo(W * 0.5, groundY - 34, W, groundY);
+      ctx.lineTo(W, H);
+      ctx.closePath();
+      ctx.fill();
+
+      // Helai rumput bergoyang halus
+      ctx.strokeStyle = '#1b4332';
+      ctx.lineWidth = 2;
+      const blades = 36;
+      for (let i = 0; i <= blades; i++) {
+        const bx = (W / blades) * i;
+        const curveOffset = Math.sin((bx / W) * Math.PI) * 17;
+        const by = groundY - curveOffset + 4;
+        const sway = Math.sin(tick * 1.6 + i * 0.5) * 4;
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.quadraticCurveTo(bx + sway * 0.5, by - 12, bx + sway, by - 20);
+        ctx.stroke();
+      }
+    }
+
+    // ==========================================
+    // 5. GAMBAR HEWAN: SEPASANG KELINCI & BURUNG CAHAYA
+    // ==========================================
+    function drawBunny(x, y, scale, facing, furColor, innerEar, tick, isHappy) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(facing * scale, scale);
+
+      const earSway = Math.sin(tick * 2.2 + (facing > 0 ? 0 : 1.5)) * 0.08;
+      const bounce = isHappy ? Math.abs(Math.sin(tick * 4)) * -4 : 0;
+      ctx.translate(0, bounce);
+
+      // Ekor bulat berbulu
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-20, -10, 7, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Telinga belakang
+      ctx.save();
+      ctx.translate(4, -36);
+      ctx.rotate(-0.18 + earSway);
+      ctx.fillStyle = furColor;
+      ctx.beginPath();
+      ctx.ellipse(0, -14, 5.5, 16, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Badan
+      ctx.fillStyle = furColor;
+      ctx.beginPath();
+      ctx.ellipse(-3, -15, 17, 15, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Kepala
+      ctx.beginPath();
+      ctx.arc(10, -29, 13, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Telinga depan
+      ctx.save();
+      ctx.translate(8, -38);
+      ctx.rotate(0.12 - earSway);
+      ctx.fillStyle = furColor;
+      ctx.beginPath();
+      ctx.ellipse(0, -15, 6, 17, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = innerEar;
+      ctx.beginPath();
+      ctx.ellipse(0, -14, 3, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Mata (berkedip atau tersenyum saat bunga mekar)
+      ctx.fillStyle = '#1e293b';
+      if (isHappy) {
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(15, -30, 3, Math.PI, 0);
+        ctx.stroke();
+      } else {
+        const blink = Math.sin(tick * 0.9) > 0.97;
+        if (blink) {
+          ctx.fillRect(12, -30, 5, 1.5);
+        } else {
+          ctx.beginPath();
+          ctx.arc(15, -30, 2.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fff';
+          ctx.beginPath();
+          ctx.arc(15.8, -30.8, 0.9, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Pipi merona
+      ctx.fillStyle = isHappy ? 'rgba(255, 107, 157, 0.65)' : 'rgba(255, 143, 171, 0.4)';
+      ctx.beginPath();
+      ctx.ellipse(14, -25, 4, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Hidung mungil
+      ctx.fillStyle = '#ff8fab';
+      ctx.beginPath();
+      ctx.arc(22, -28, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawFloatingHeart(x, y, size, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(size, size);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = '#ff6fa5';
+      ctx.beginPath();
+      ctx.moveTo(0, 3);
+      ctx.bezierCurveTo(-6, -3, -12, 2, 0, 11);
+      ctx.bezierCurveTo(12, 2, 6, -3, 0, 3);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawGlowingBird(cx, topY, bloomFactor, tick) {
+      if (bloomFactor <= 0.1) return;
+      const bx = cx + Math.cos(tick * 0.9) * Math.min(W * 0.34, 150);
+      const by = topY - Math.min(H * 0.18, 115) + Math.sin(tick * 1.8) * 16;
+      const wing = Math.sin(tick * 8) * 11;
+
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.globalAlpha = bloomFactor;
+      ctx.shadowBlur = 18;
+      ctx.shadowColor = '#ffd166';
+      ctx.strokeStyle = '#fff3b0';
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+
+      // Sayap kiri & kanan burung cahaya
+      ctx.beginPath();
+      ctx.moveTo(-14, wing);
+      ctx.quadraticCurveTo(-6, -8, 0, 0);
+      ctx.quadraticCurveTo(6, -8, 14, wing);
+      ctx.stroke();
+
+      // Inti cahaya burung
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(0, 0, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // ==========================================
+    // 6. GAMBAR BUNGA RAKSASA (BENIH -> TUMBUH -> KUNCUP -> MEKAR BERCAHAYA)
+    // ==========================================
+    function drawGiantFlower(baseX, baseY, progress, tick) {
+      const maxStemHeight = Math.min(H * 0.33, 250);
+      const stemGrow = Math.min(progress, 1); // 0..1
+      const budGrow = Math.max(0, Math.min(progress - 1, 1)); // 0..1
+      const bloomOpen = Math.max(0, Math.min(progress - 2, 1)); // 0..1
+
+      const swayX = Math.sin(tick * 1.3) * (8 * stemGrow);
+      const topX = baseX + swayX;
+      const topY = baseY - maxStemHeight * stemGrow;
+
+      // 1. Jika masih benih (progress < 0.25)
+      if (progress < 0.35) {
+        const pulse = 8 + Math.sin(tick * 4) * 3;
+        const seedGrad = ctx.createRadialGradient(baseX, baseY - 6, 2, baseX, baseY - 6, pulse * 2.5);
+        seedGrad.addColorStop(0, '#ffd166');
+        seedGrad.addColorStop(1, 'rgba(255, 209, 102, 0)');
+        ctx.fillStyle = seedGrad;
+        ctx.beginPath();
+        ctx.arc(baseX, baseY - 6, pulse * 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fff3b0';
+        ctx.beginPath();
+        ctx.ellipse(baseX, baseY - 6, 7, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 2. Batang & Daun (Tahap 1+)
+      if (stemGrow > 0.02) {
+        ctx.save();
+        ctx.strokeStyle = '#52b788';
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = 'rgba(82, 183, 136, 0.45)';
+        ctx.beginPath();
+        ctx.moveTo(baseX, baseY);
+        ctx.quadraticCurveTo(baseX + swayX * 0.4, baseY - maxStemHeight * 0.5 * stemGrow, topX, topY);
+        ctx.stroke();
+        ctx.restore();
+
+        // Daun Kiri & Kanan
+        if (stemGrow > 0.45) {
+          const leafScale = Math.min((stemGrow - 0.45) / 0.55, 1);
+          drawLeaf(baseX + swayX * 0.35, baseY - maxStemHeight * 0.36, -1, leafScale);
+          drawLeaf(baseX + swayX * 0.55, baseY - maxStemHeight * 0.56, 1, leafScale * 0.92);
+        }
+      }
+
+      // 3. Kuncup & Bunga Raksasa Mekar Bercahaya (Tahap 2 & 3)
+      if (budGrow > 0.01) {
+        // Ukuran bunga raksasa responsif layar HP & Laptop
+        const giantRadius = Math.min(W * 0.33, H * 0.21, 155);
+        const currentRadius = (34 * budGrow) + (giantRadius - 34) * bloomOpen;
+
+        ctx.save();
+        ctx.translate(topX, topY);
+
+        // Aura Cahaya Besar di belakang bunga
+        const glowRadius = currentRadius * (1.55 + bloomOpen * 0.55 + Math.sin(tick * 2.5) * 0.08);
+        const aura = ctx.createRadialGradient(0, 0, currentRadius * 0.15, 0, 0, glowRadius);
+        aura.addColorStop(0, `rgba(255, 111, 165, ${0.38 + bloomOpen * 0.32})`);
+        aura.addColorStop(0.55, `rgba(255, 209, 102, ${0.14 + bloomOpen * 0.16})`);
+        aura.addColorStop(1, 'rgba(255, 111, 165, 0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(0, 0, glowRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Kelopak Luar (8 kelopak besar melebar saat bloomOpen naik)
+        const outerPetals = 8;
+        const spreadAngle = 0.28 + bloomOpen * 0.72; // Kuncup rapat -> mekar terbuka
+        for (let i = 0; i < outerPetals; i++) {
+          const baseAng = (Math.PI * 2 * i) / outerPetals + tick * 0.08 * bloomOpen;
+          const angle = bloomOpen > 0.05
+            ? baseAng
+            : -Math.PI / 2 + (i - outerPetals / 2) * 0.14 * spreadAngle;
+
+          ctx.save();
+          ctx.rotate(angle);
+          const pLen = currentRadius * (0.85 + bloomOpen * 0.25);
+          const pWid = currentRadius * (0.28 + bloomOpen * 0.16);
+
+          const pGrad = ctx.createLinearGradient(0, 0, pLen, 0);
+          pGrad.addColorStop(0, '#ff477e');
+          pGrad.addColorStop(0.6, '#ff85a1');
+          pGrad.addColorStop(1, '#ffc2d1');
+
+          ctx.fillStyle = pGrad;
+          ctx.shadowBlur = 18 * bloomOpen;
+          ctx.shadowColor = '#ff6fa5';
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(pLen * 0.55, -pWid, pLen, 0);
+          ctx.quadraticCurveTo(pLen * 0.55, pWid, 0, 0);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Kelopak Dalam (muncul terang saat mulai mekar)
+        if (bloomOpen > 0.05) {
+          const innerPetals = 8;
+          for (let i = 0; i < innerPetals; i++) {
+            const angle = (Math.PI * 2 * i) / innerPetals + Math.PI / 8 - tick * 0.06;
+            ctx.save();
+            ctx.rotate(angle);
+            const pLen = currentRadius * 0.72 * bloomOpen;
+            const pWid = currentRadius * 0.3 * bloomOpen;
+
+            const inGrad = ctx.createLinearGradient(0, 0, pLen, 0);
+            inGrad.addColorStop(0, '#ffd166');
+            inGrad.addColorStop(0.5, '#ff9ebb');
+            inGrad.addColorStop(1, '#fff0f3');
+
+            ctx.fillStyle = inGrad;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.quadraticCurveTo(pLen * 0.5, -pWid, pLen, 0);
+            ctx.quadraticCurveTo(pLen * 0.5, pWid, 0, 0);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        // Sepal hijau di pangkal kuncup
+        ctx.fillStyle = '#40916c';
+        ctx.beginPath();
+        ctx.ellipse(-10, 10, 14 * budGrow, 6 * budGrow, -0.5, 0, Math.PI * 2);
+        ctx.ellipse(10, 10, 14 * budGrow, 6 * budGrow, 0.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Inti Emas Bercahaya di tengah bunga
+        const coreR = (10 + bloomOpen * 16);
+        const coreGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, coreR * 1.4);
+        coreGrad.addColorStop(0, '#ffffff');
+        coreGrad.addColorStop(0.45, '#ffd166');
+        coreGrad.addColorStop(1, 'rgba(255, 183, 3, 0)');
+        ctx.fillStyle = coreGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, coreR * 1.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Serbuk sari mengorbit di sekitar inti bunga saat mekar
+        if (bloomOpen > 0.3) {
+          for (let s = 0; s < 10; s++) {
+            const sa = (Math.PI * 2 * s) / 10 + tick * 0.6;
+            const sr = coreR * 1.35 + Math.sin(tick * 3 + s) * 4;
+            ctx.fillStyle = '#fff3b0';
+            ctx.beginPath();
+            ctx.arc(Math.cos(sa) * sr, Math.sin(sa) * sr, 2.3 * bloomOpen, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.restore();
+
+        // Guguran kelopak cahaya lembut setelah mekar penuh
+        if (bloomOpen > 0.85 && Math.random() < 0.14) {
+          particles.push({
+            x: topX + (Math.random() - 0.5) * giantRadius * 1.5,
+            y: topY + (Math.random() - 0.5) * giantRadius * 0.8,
+            vx: (Math.random() - 0.5) * 1.1,
+            vy: 0.6 + Math.random() * 0.9,
+            alpha: 0.9,
+            size: Math.random() * 3.5 + 2,
+            color: Math.random() > 0.4 ? '#ff9ebb' : '#ffd166',
+            gravity: 0.005
+          });
+        }
+      }
+
+      return { topX, topY, bloomOpen };
+    }
+
+    function drawLeaf(x, y, dir, scale) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(dir * scale, scale);
+      ctx.rotate(-0.45);
+      const grad = ctx.createLinearGradient(0, 0, 46, 0);
+      grad.addColorStop(0, '#40916c');
+      grad.addColorStop(1, '#74c69d');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(24, -16, 48, 0);
+      ctx.quadraticCurveTo(24, 16, 0, 0);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // ==========================================
+    // 7. LOOP ANIMASI UTAMA
+    // ==========================================
+    let tick = 0;
+    function render() {
+      tick += 0.025;
+      smoothProgress += (targetStage - smoothProgress) * 0.045;
+
+      ctx.clearRect(0, 0, W, H);
+
+      drawSkyAndMoon(tick);
+
+      const groundY = H * 0.72;
+      drawMeadow(groundY, tick);
+
+      // Gambar Bunga Raksasa di tengah
+      const flowerState = drawGiantFlower(W * 0.5, groundY - 12, smoothProgress, tick);
+
+      // Gambar Sepasang Kelinci di kiri dan kanan pangkal bunga
+      const isBloomed = smoothProgress > 2.3;
+      const bunnySpread = Math.min(W * 0.24, 105);
+      drawBunny(W * 0.5 - bunnySpread, groundY - 6, 1.05, 1, '#f8fafc', '#ffb3c6', tick, isBloomed);
+      drawBunny(W * 0.5 + bunnySpread, groundY - 6, 1.0, -1, '#e6ccb2', '#ffccd5', tick + 1, isBloomed);
+
+      // Hati kecil melayang di atas pasangan kelinci saat bunga mekar
+      if (isBloomed) {
+        const hFloat = Math.sin(tick * 2.5) * 6;
+        drawFloatingHeart(W * 0.5 - bunnySpread + 12, groundY - 68 + hFloat, 0.85, 0.9);
+        drawFloatingHeart(W * 0.5 + bunnySpread - 12, groundY - 72 - hFloat, 0.85, 0.9);
+      }
+
+      // Burung cahaya & kupu-kupu bercahaya
+      drawGlowingBird(flowerState.topX, flowerState.topY, flowerState.bloomOpen, tick);
+
+      if (smoothProgress > 1.5) {
+        const bfAlpha = Math.min((smoothProgress - 1.5) / 1.2, 1);
+        butterflies.forEach((b, idx) => {
+          b.angle += b.speed;
+          const bx = flowerState.topX + Math.cos(b.angle) * b.radiusX;
+          const by = flowerState.topY + b.offsetY + Math.sin(b.angle * 1.5) * b.radiusY;
+          const flap = Math.abs(Math.sin(tick * 9 + idx));
+
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.globalAlpha = bfAlpha;
+          ctx.fillStyle = b.color;
+          ctx.shadowBlur = 14;
+          ctx.shadowColor = b.color;
+          ctx.beginPath();
+          ctx.ellipse(-4 * flap, 0, 6 * flap + 1.5, 4, -0.3, 0, Math.PI * 2);
+          ctx.ellipse(4 * flap, 0, 6 * flap + 1.5, 4, 0.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      // Kunang-kunang malam
+      fireflies.forEach(f => {
+        f.x += f.vx;
+        f.y += f.vy;
+        if (f.x < 0.05 || f.x > 0.95) f.vx *= -1;
+        if (f.y < 0.2 || f.y > 0.8) f.vy *= -1;
+        f.phase += 0.05;
+        const alpha = 0.25 + Math.sin(f.phase) * 0.45;
+        ctx.fillStyle = `rgba(255, 230, 128, ${Math.max(0.05, alpha)})`;
+        ctx.beginPath();
+        ctx.arc(f.x * W, f.y * H, f.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Partikel cahaya / serbuk sari / kembang api
+      particles = particles.filter(p => p.alpha > 0.02);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.alpha *= 0.965;
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      requestAnimationFrame(render);
+    }
+    render();
+
+    // ==========================================
+    // 8. MODAL SURAT PENGAKUAN & TOMBOL INTERAKTIF
+    // ==========================================
+    function openLetterModal() {
+      const modal = document.getElementById('letterModal');
+      document.getElementById('modalTitle').textContent = `${CONFIG.targetName}, ${CONFIG.confessionHeading}`;
+      modal.classList.add('show');
+      playBloomFanfare();
+
+      const bodyEl = document.getElementById('typewriterBody');
+      bodyEl.textContent = '';
+      let i = 0;
+      const timer = setInterval(() => {
+        bodyEl.textContent += CONFIG.confessionText.charAt(i);
+        if (i % 2 === 0) playTone(740, 0.06, 0.03, 'triangle');
+        i++;
+        if (i >= CONFIG.confessionText.length) clearInterval(timer);
+      }, 36);
+    }
+
+    let noCount = 0;
+    const noBtn = document.getElementById('noBtn');
+    const yesBtn = document.getElementById('yesBtn');
+
+    noBtn.addEventListener('click', () => {
+      playTone(310, 0.22, 0.1);
+      noCount++;
+      noBtn.textContent = CONFIG.noTexts[Math.min(noCount, CONFIG.noTexts.length - 1)];
+
+      const yesScale = Math.min(1 + noCount * 0.13, 1.55);
+      const noScale = Math.max(1 - noCount * 0.07, 0.68);
+      const shiftX = (Math.random() - 0.5) * 36;
+      const shiftY = (Math.random() - 0.5) * 14;
+
+      yesBtn.style.transform = `scale(${yesScale})`;
+      noBtn.style.transform = `translate(${shiftX}px, ${shiftY}px) scale(${noScale})`;
+    });
+
+    yesBtn.addEventListener('click', () => {
+      playBloomFanfare();
+      for (let i = 0; i < 6; i++) {
+        setTimeout(() => {
+          spawnBurst(
+            W * (0.2 + Math.random() * 0.6),
+            H * (0.2 + Math.random() * 0.45),
+            ['#ff6fa5', '#ffd166', '#80ffdb', '#ffffff'],
+            38
+          );
+        }, i * 240);
+      }
+
+      const dateStr = new Date().toLocaleDateString('id-ID', {
+        day: 'numeric', month: 'long', year: 'numeric'
+      });
+      const waLink = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(CONFIG.whatsappMessage)}`;
+
+      document.getElementById('letterCard').innerHTML = `
+        <div class="bloom-emblem">🎉🌸💖</div>
+        <h2>Resmi Jadian! ✨</h2>
+        <p style="color: var(--text-soft); font-size: 0.93rem; line-height: 1.6;">
+          Terima kasih sudah menerima perasaanku, <strong>${CONFIG.targetName}</strong>. Mulai hari ini, cerita kita resmi dimulai.
+        </p>
+        <div class="couple-ticket">
+          <div><strong>Pasangan:</strong> ${CONFIG.senderName} & ${CONFIG.targetName}</div>
+          <div><strong>Tanggal Resmi:</strong> ${dateStr}</div>
+          <div><strong>Status:</strong> Official Couple ❤️</div>
+        </div>
+        <a class="btn-wa" href="${waLink}" target="_blank" rel="noopener">
+          Kirim Jawaban ke WhatsApp ${CONFIG.senderName} 💬
+        </a>
+      `;
+    });
+  </script>
+</body>
+</html>
